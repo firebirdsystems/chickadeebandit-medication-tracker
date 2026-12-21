@@ -637,7 +637,7 @@ async function loadReminderStatus() {
   if (!DB) {
     reminderStatus = {
       entitled: true, escalation_entitled: false, unmonitored_row_ids: [],
-      app_monitored_count: medications.filter(remindersEnabled).length, cap: 10,
+      app_monitored_count: medications.filter(remindersEnabled).length, cap: 100,
     };
     return;
   }
@@ -690,16 +690,14 @@ function reminderStatusHtml() {
   if (!reminderStatus) {
     return `<div class="empty" style="padding:10px">Reminder status is temporarily unavailable.</div>`;
   }
+  if (reminderStatus.entitled === false) {
+    return `<div class="med-notes" style="margin:0 0 12px">Reminders are paused while the household’s plan is inactive.</div>`;
+  }
   const unmonitored = unmonitoredIds().size;
-  const escalation = reminderStatus.escalation_entitled
-    ? "Missed-dose escalation is active."
-    : "Basic reminders are active; missed-dose escalation resumes when the household's plan is active.";
-  const entitlement = reminderStatus.entitled
-    ? ""
-    : " This app’s scheduled reminders are paused while the household’s plan is inactive.";
+  const escalation = reminderStatus.escalation_entitled ? "Missed-dose escalation is active." : "";
   return `<div class="med-notes" style="margin:0 0 12px">
     Monitoring ${Number(reminderStatus.app_monitored_count ?? 0)} of ${Number(reminderStatus.cap ?? 0)}
-    available reminder slots. ${esc(escalation + entitlement)}
+    available reminder slots. ${esc(escalation)}
     ${unmonitored ? `<strong>${unmonitored} medication${unmonitored === 1 ? " is" : "s are"} not being monitored.</strong>` : ""}
   </div>`;
 }
@@ -1590,7 +1588,7 @@ function medRowHtml(med, showEditBtn = false) {
           <div class="med-name">${esc(med.name)}${isPrivateMedication(med) ? ` <span class="archived-badge" data-testid="private-badge">Only you</span>` : isCareMedication(med) ? ` <span class="archived-badge" data-testid="care-badge">${careRowLabel()}</span>` : ""}</div>
           ${med.dosage ? `<div class="med-dosage">${esc(med.dosage)}</div>` : ""}
           ${med.notes ? `<div class="med-notes">${esc(med.notes)}</div>` : ""}
-          ${notMonitored ? `<div class="med-notes"><strong>Reminder not monitored — turn another reminder off or upgrade.</strong></div>` : ""}
+          ${notMonitored ? `<div class="med-notes"><strong>Reminder not monitored — turn another reminder off to make room.</strong></div>` : ""}
           ${refillHtml(med, showEditBtn, { onlyWhenNear: true })}
         </div>
         <div class="med-actions">${editBtn}</div>
