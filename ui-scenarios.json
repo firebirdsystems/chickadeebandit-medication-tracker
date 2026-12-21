@@ -135,8 +135,10 @@
         },
         {
           "action": "seedRaw",
-          "sql": "INSERT INTO app_medication_tracker__doses (medication_id, dose_date, slot, taken_at, logged_by) VALUES ('ui-bid', date('now'), 'morning', datetime('now'), ?)",
+          "sql": "INSERT INTO app_medication_tracker__doses (medication_id, dose_date, slot, taken_at, logged_by) VALUES ('ui-bid', date('now', '-1 day'), 'morning', datetime('now'), ?), ('ui-bid', date('now'), 'morning', datetime('now'), ?), ('ui-bid', date('now', '+1 day'), 'morning', datetime('now'), ?)",
           "params": [
+            "{{parent}}",
+            "{{parent}}",
             "{{parent}}"
           ]
         },
